@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor | Celestial Promise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #000000;
+      --bg-2: #000000;
+      --accent-1: #f3bfcc;
+      --accent-2: #ffd89c;
+      --accent-3: #9ad7ff;
+      --text: #fff8fb;
+      --card: rgba(255, 255, 255, 0.1);
+      --line: rgba(255, 255, 255, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Manrope", sans-serif;
+      background: #000;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -10%;
+      background: conic-gradient(from 120deg at 50% 50%, rgba(154, 215, 255, 0.1), rgba(243, 191, 204, 0.16), rgba(255, 216, 156, 0.12), rgba(154, 215, 255, 0.1));
+      filter: blur(60px);
+      animation: spin 22s linear infinite;
+      z-index: -3;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .depth-fog {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(255, 216, 156, 0.18), transparent 44%),
+        radial-gradient(circle at 70% 58%, rgba(154, 215, 255, 0.13), transparent 48%),
+        radial-gradient(circle at 52% 90%, rgba(243, 191, 204, 0.12), transparent 36%);
+      filter: blur(24px);
+      z-index: -2;
+      will-change: transform;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 36%, rgba(0, 0, 0, 0.42) 100%);
+      z-index: -1;
+      mix-blend-mode: multiply;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg) scale(1.08); }
+    }
+
+    .container { width: min(1100px, 92vw); margin: 0 auto; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      background: rgba(8, 8, 14, 0.55);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.6rem;
+      color: var(--accent-2);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    .nav-inner a { color: var(--text); text-decoration: none; opacity: 0.9; }
+
+    .links { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero {
+      min-height: 88vh;
+      display: grid;
+      align-items: center;
+      padding: 48px 0;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 34px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.12), transparent 42%, rgba(154, 215, 255, 0.08));
+      transform: translateZ(18px);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      right: -60px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 216, 156, 0.35), transparent 70%);
+      animation: pulse 3.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.2); opacity: 0.5; }
+    }
+
+    .kicker { letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-3); font-size: 0.8rem; }
+
+    h1, h2 {
+      font-family: "Cormorant Garamond", serif;
+      margin: 8px 0;
+      line-height: 1.1;
+    }
+
+    h1 { font-size: clamp(2.2rem, 7vw, 5rem); max-width: 14ch; }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+
+    .type {
+      color: var(--accent-2);
+      min-height: 30px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 11px 17px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.14); }
+
+    section { padding: 56px 0; }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 30px rgba(0, 0, 0, 0.26);
+    }
+
+    .story-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      perspective: 1000px;
+    }
+
+    .memory {
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 600ms ease, opacity 600ms ease;
+    }
+
+    .memory.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .memory:hover {
+      transform: translateY(-4px) rotateX(4deg);
+      box-shadow: 0 24px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .memory img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: rgba(243, 191, 204, 0.75);
+      transform: rotate(45deg);
+      animation: floatUp linear infinite;
+      filter: blur(0.25px);
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .heart::before { left: -9px; }
+    .heart::after { top: -9px; }
+
+    @keyframes floatUp {
+      from { transform: translateY(110vh) rotate(45deg) scale(0.6); opacity: 0; }
+      20% { opacity: 0.9; }
+      to { transform: translateY(-15vh) rotate(45deg) scale(1.2); opacity: 0; }
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .box {
+      border-radius: 10px;
+      text-align: center;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .box strong { display: block; color: var(--accent-2); font-size: 1.2rem; }
+
+    @media (max-width: 720px) {
+      .countdown { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starCanvas"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="depth-fog" id="depthFog" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="floating-hearts" id="hearts" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#">Noor</a>
+      <div class="links">
+        <a href="#gallery">Gallery</a>
+        <a href="#letter">Letter</a>
+        <a href="#count">Countdown</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <article class="hero-card">
+      <div class="kicker">Celestial Gift</div>
+      <h1>You Are The Most Beautiful Chapter Of My Life</h1>
+      <p class="type" id="typeLine"></p>
+      <p>I made this version as a dreamy cinematic sky where every star carries one reason I love you.</p>
+      <div class="btns">
+        <a class="btn" href="#gallery">Open Memories</a>
+        <a class="btn" href="#letter">Read My Heart</a>
+      </div>
+    </article>
+  </header>
+
+  <section id="gallery" class="container">
+    <h2>Memory Constellation</h2>
+    <div class="story-grid" id="memoryGrid"></div>
+  </section>
+
+  <section id="letter" class="container">
+    <div class="glass">
+      <h2>A Promise For Noor</h2>
+      <p>I will keep choosing you in loud days and quiet days. I will keep celebrating your smile, your dreams, and your gentle strength.</p>
+      <p>Your love transformed ordinary time into forever memories.</p>
+    </div>
+  </section>
+
+  <section id="count" class="container">
+    <div class="glass">
+      <h2>Countdown to Noor's Birthday</h2>
+      <div class="countdown">
+        <div class="box"><strong id="d">0</strong><span>Days</span></div>
+        <div class="box"><strong id="h">0</strong><span>Hours</span></div>
+        <div class="box"><strong id="m">0</strong><span>Minutes</span></div>
+        <div class="box"><strong id="s">0</strong><span>Seconds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const pics = [
+      "PIC/ai_repair_20260207230242413.JPG.jpeg",
+      "PIC/IMG_1674.jpg.jpeg",
+      "PIC/IMG_1675.JPG.jpeg",
+      "PIC/IMG_1676.JPG.jpeg",
+      "PIC/quality_restoration_20260327112935006.JPEG",
+      "PIC/quality_restoration_20260327113020881.JPEG"
+    ];
+
+    const grid = document.getElementById("memoryGrid");
+    pics.forEach((src, index) => {
+      const card = document.createElement("article");
+      card.className = "memory glass";
+      card.style.transitionDelay = `${index * 80}ms`;
+      card.innerHTML = `<img src="${src}" alt="Memory ${index + 1}" loading="lazy" /><p>Our beautiful moment ${index + 1}</p>`;
+      grid.appendChild(card);
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("show");
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll(".memory").forEach((el) => io.observe(el));
+
+    const lines = [
+      "Every heartbeat says your name.",
+      "Every sunset reminds me of your warmth.",
+      "Every tomorrow with you is a blessing."
+    ];
+
+    let li = 0;
+    let ci = 0;
+    const typeNode = document.getElementById("typeLine");
+
+    function typeLoop() {
+      const text = lines[li];
+      typeNode.textContent = text.slice(0, ci);
+      ci += 1;
+      if (ci <= text.length) {
+        setTimeout(typeLoop, 40);
+      } else {
+        setTimeout(() => {
+          ci = 0;
+          li = (li + 1) % lines.length;
+          typeLoop();
+        }, 1200);
+      }
+    }
+
+    typeLoop();
+
+    function spawnHearts() {
+      const root = document.getElementById("hearts");
+      for (let i = 0; i < 16; i += 1) {
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.animationDuration = `${9 + Math.random() * 11}s`;
+        heart.style.animationDelay = `${Math.random() * 7}s`;
+        heart.style.opacity = String(0.4 + Math.random() * 0.5);
+        root.appendChild(heart);
+      }
+    }
+
+    spawnHearts();
+
+    const target = new Date("2026-04-24T00:00:00").getTime();
+    const d = document.getElementById("d");
+    const h = document.getElementById("h");
+    const m = document.getElementById("m");
+    const s = document.getElementById("s");
+
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      d.textContent = String(Math.floor(diff / 86400000));
+      h.textContent = String(Math.floor(diff / 3600000) % 24).padStart(2, "0");
+      m.textContent = String(Math.floor(diff / 60000) % 60).padStart(2, "0");
+      s.textContent = String(Math.floor(diff / 1000) % 60).padStart(2, "0");
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    const canvas = document.getElementById("starCanvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(180, Math.floor(window.innerWidth / 8)) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6,
+        v: 0.2 + Math.random() * 0.6,
+        o: Math.random()
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach((star) => {
+        star.y += star.v;
+        if (star.y > canvas.height) star.y = -5;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + star.o * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    drawStars();
+  </script>
+</body>
+</html>

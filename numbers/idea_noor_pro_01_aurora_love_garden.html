@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Aurora Love Garden</title>
+  <style>
+    :root {
+      --bg1: #051319;
+      --bg2: #11293d;
+      --mint: #7dffd8;
+      --rose: #ff7db8;
+      --gold: #ffd98f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 30% 20%, #244f6a 0%, var(--bg1) 45%, #04080d 100%);
+      color: #efffff;
+    }
+    #scene { position: fixed; inset: 0; display: block; }
+    .hud {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      background: rgba(3, 16, 23, 0.5);
+      border: 1px solid rgba(125, 255, 216, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+      max-width: 300px;
+    }
+    .hud h1 { margin: 0 0 6px; font-size: 18px; color: var(--mint); }
+    .hud p { margin: 0; font-size: 13px; line-height: 1.4; opacity: 0.9; }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+  <canvas id="scene"></canvas>
+  <div class="hud p-3 rounded-4 shadow-lg">
+    <h1>Aurora Love Garden</h1>
+    <p>Move mouse for bloom trails. Click to grow flowers. Scroll to shift dawn and night colors.</p>
+  </div>
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, time = 0;
+    let dayMix = 0.4;
+    const petals = [];
+    const blooms = [];
+    const fireflies = [];
+
+    function resize() {
+      w = canvas.width = innerWidth;
+      h = canvas.height = innerHeight;
+    }
+
+    function spawnPetal(x, y, speed = 1) {
+      petals.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (0.3 + Math.random() * 1.4) * speed,
+        r: 2 + Math.random() * 4,
+        life: 120 + Math.random() * 80,
+        hue: Math.random() < 0.5 ? 330 : 42
+      });
+    }
+
+    function bloom(x, y) {
+      blooms.push({ x, y, r: 4, life: 140 });
+      for (let i = 0; i < 18; i++) spawnPetal(x, y, 1.7);
+    }
+
+    function initFireflies() {
+      fireflies.length = 0;
+      for (let i = 0; i < 70; i++) {
+        fireflies.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          a: Math.random() * Math.PI * 2,
+          s: 0.2 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function drawAurora() {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      const top = `rgba(${20 + dayMix * 70}, ${40 + dayMix * 120}, ${70 + dayMix * 120}, 0.9)`;
+      const bottom = `rgba(${4 + dayMix * 25}, ${15 + dayMix * 20}, ${20 + dayMix * 10}, 0.95)`;
+      g.addColorStop(0, top);
+      g.addColorStop(1, bottom);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 5; i++) {
+        const y = h * (0.15 + i * 0.08) + Math.sin(time * 0.005 + i) * 20;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 20) {
+          const yy = y + Math.sin(x * 0.01 + time * 0.01 + i * 2) * 18;
+          if (x === 0) ctx.moveTo(x, yy);
+          else ctx.lineTo(x, yy);
+        }
+        ctx.strokeStyle = `hsla(${150 + i * 30}, 95%, ${55 + dayMix * 10}%, 0.18)`;
+        ctx.lineWidth = 24 - i * 3;
+        ctx.shadowBlur = 24;
+        ctx.shadowColor = "rgba(125, 255, 216, 0.45)";
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function draw() {
+      time += 1;
+      drawAurora();
+
+      for (const f of fireflies) {
+        f.a += 0.015 * f.s;
+        f.x += Math.cos(f.a) * 0.5;
+        f.y += Math.sin(f.a * 0.8) * 0.4;
+        if (f.x < 0) f.x = w;
+        if (f.x > w) f.x = 0;
+        if (f.y < 0) f.y = h;
+        if (f.y > h) f.y = 0;
+        const glow = 0.4 + Math.sin(time * 0.02 + f.a) * 0.3;
+        ctx.fillStyle = `rgba(255, 234, 158, ${glow})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 1.8 + glow * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = blooms.length - 1; i >= 0; i--) {
+        const b = blooms[i];
+        b.r += 1.2;
+        b.life--;
+        ctx.strokeStyle = `hsla(${330 + (i % 2) * 30}, 90%, 75%, ${b.life / 140})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (b.life <= 0) blooms.splice(i, 1);
+      }
+
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += p.vx + Math.sin(time * 0.02 + p.y * 0.01) * 0.2;
+        p.y += p.vy;
+        p.life--;
+        ctx.fillStyle = `hsla(${p.hue}, 95%, 70%, ${Math.max(0, p.life / 160)})`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, time * 0.03, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.life <= 0 || p.y > h + 10) petals.splice(i, 1);
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "700 clamp(28px, 7vw, 64px) Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText("Noor My Love Garden", w / 2, h * 0.86);
+
+      requestAnimationFrame(draw);
+    }
+
+    addEventListener("mousemove", (e) => {
+      if (Math.random() < 0.55) spawnPetal(e.clientX, e.clientY, 1);
+    });
+
+    addEventListener("click", (e) => bloom(e.clientX, e.clientY));
+    addEventListener("wheel", (e) => {
+      dayMix += e.deltaY > 0 ? -0.04 : 0.04;
+      dayMix = Math.max(0, Math.min(1, dayMix));
+    }, { passive: true });
+
+    addEventListener("resize", () => { resize(); initFireflies(); });
+    resize();
+    initFireflies();
+    draw();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+

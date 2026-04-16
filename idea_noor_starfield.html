@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noor My Love Starfield</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #03040a;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+    <canvas id="scene"></canvas>
+
+    <script>
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+
+        let w = 0;
+        let h = 0;
+        const message = "Noor My Love";
+        const stars = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        function createStars() {
+            stars.length = 0;
+            for (let i = 0; i < 260; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    z: Math.random() * 1,
+                    speed: 0.2 + Math.random() * 1.3
+                });
+            }
+        }
+
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, "#060a18");
+            grad.addColorStop(1, "#000000");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+        }
+
+        function animate() {
+            drawBackground();
+
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.y += s.speed;
+                if (s.y > h + 4) {
+                    s.y = -4;
+                    s.x = Math.random() * w;
+                }
+
+                const alpha = 0.3 + s.speed / 2;
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.speed * 1.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const t = Date.now() * 0.002;
+            const pulse = 26 + Math.sin(t * 2) * 6;
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `bold ${pulse}px Georgia`;
+
+            ctx.shadowBlur = 20 + Math.sin(t * 3) * 5;
+            ctx.shadowColor = "rgba(255, 120, 170, 0.95)";
+            ctx.fillStyle = "#ff6ea9";
+            ctx.fillText(message, w / 2, h / 2);
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("resize", () => {
+            resize();
+            createStars();
+        });
+
+        resize();
+        createStars();
+        animate();
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+

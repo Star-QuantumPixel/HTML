@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noor My Love Heart Constellation</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(1200px 600px at 20% 10%, #1f193a 0%, transparent 60%),
+                radial-gradient(900px 500px at 80% 90%, #301626 0%, transparent 65%),
+                linear-gradient(160deg, #06070f 0%, #0b0d17 45%, #09060f 100%);
+            font-family: "Trebuchet MS", sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .note {
+            position: fixed;
+            bottom: 14px;
+            width: 100%;
+            text-align: center;
+            color: rgba(220, 235, 255, 0.78);
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            user-select: none;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(245, 245, 255, 0.9);
+            font-size: 12px;
+            letter-spacing: 0.8px;
+            backdrop-filter: blur(4px);
+        }
+    </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+    <canvas id="c"></canvas>
+    <div class="badge">Heart Constellation</div>
+    <div class="note">Move mouse to bend the stars | Click to pulse</div>
+
+    <script>
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+
+        let w = 0;
+        let h = 0;
+        const phrase = "Noor My Love";
+        const stars = [];
+        const heartPoints = [];
+        let pulse = 0;
+        const mouse = { x: 0, y: 0 };
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        function buildHeartPath() {
+            heartPoints.length = 0;
+            for (let t = 0; t < Math.PI * 2; t += 0.09) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                heartPoints.push({ x, y: -y });
+            }
+        }
+
+        function createStars() {
+            stars.length = 0;
+
+            for (let i = 0; i < 190; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    size: 0.9 + Math.random() * 2,
+                    glow: Math.random() * Math.PI * 2,
+                    heart: false
+                });
+            }
+
+            const scale = Math.min(w, h) * 0.018;
+            const cx = w * 0.5;
+            const cy = h * 0.46;
+
+            for (let i = 0; i < heartPoints.length; i++) {
+                const p = heartPoints[i];
+                stars.push({
+                    x: cx + p.x * scale,
+                    y: cy + p.y * scale,
+                    vx: (Math.random() - 0.5) * 0.18,
+                    vy: (Math.random() - 0.5) * 0.18,
+                    size: 1.8 + Math.random() * 2.2,
+                    glow: Math.random() * Math.PI * 2,
+                    heart: true
+                });
+            }
+        }
+
+        function updateStars() {
+            const mx = (mouse.x - w / 2) * 0.00006;
+            const my = (mouse.y - h / 2) * 0.00006;
+
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.x += s.vx + mx * (s.heart ? 0.5 : 1);
+                s.y += s.vy + my * (s.heart ? 0.5 : 1);
+                s.glow += 0.02;
+
+                if (s.x < -30) s.x = w + 30;
+                if (s.x > w + 30) s.x = -30;
+                if (s.y < -30) s.y = h + 30;
+                if (s.y > h + 30) s.y = -30;
+            }
+        }
+
+        function drawConnections() {
+            for (let i = 0; i < stars.length; i++) {
+                const a = stars[i];
+                for (let j = i + 1; j < stars.length; j++) {
+                    const b = stars[j];
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const d = Math.sqrt(dx * dx + dy * dy);
+
+                    const max = (a.heart && b.heart) ? 58 : 42;
+                    if (d < max) {
+                        const alpha = (1 - d / max) * (a.heart || b.heart ? 0.34 : 0.14);
+                        ctx.strokeStyle = `rgba(180, 210, 255, ${alpha})`;
+                        ctx.lineWidth = a.heart && b.heart ? 1.1 : 0.7;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function drawStars() {
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                const twinkle = (Math.sin(s.glow) + 1) * 0.5;
+                const size = s.size + twinkle * (s.heart ? 0.9 : 0.4) + pulse * 0.18;
+
+                ctx.beginPath();
+                ctx.fillStyle = s.heart
+                    ? `rgba(255, 175, 215, ${0.7 + twinkle * 0.3})`
+                    : `rgba(185, 215, 255, ${0.38 + twinkle * 0.35})`;
+                ctx.arc(s.x, s.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawCenterText(time) {
+            const glow = 18 + Math.sin(time * 0.003) * 5 + pulse * 1.7;
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `700 ${Math.max(34, Math.min(58, w * 0.06))}px Trebuchet MS`;
+            ctx.shadowBlur = glow;
+            ctx.shadowColor = "rgba(255, 160, 220, 0.95)";
+
+            const grad = ctx.createLinearGradient(w * 0.25, h * 0.5, w * 0.75, h * 0.5);
+            grad.addColorStop(0, "#ffd7f0");
+            grad.addColorStop(0.5, "#ffd0a8");
+            grad.addColorStop(1, "#d9eeff");
+            ctx.fillStyle = grad;
+            ctx.fillText(phrase, w / 2, h * 0.5);
+        }
+
+        function animate(time) {
+            pulse *= 0.94;
+
+            ctx.fillStyle = "rgba(6, 8, 16, 0.26)";
+            ctx.fillRect(0, 0, w, h);
+
+            updateStars();
+            drawConnections();
+            drawStars();
+            drawCenterText(time || 0);
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("mousemove", (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener("click", () => {
+            pulse = 12;
+        });
+
+        window.addEventListener("resize", () => {
+            resize();
+            buildHeartPath();
+            createStars();
+        });
+
+        resize();
+        buildHeartPath();
+        createStars();
+        animate();
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Floating Polaroid Memory Wall</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.42), transparent 35%),
+        radial-gradient(circle at 80% 85%, rgba(255, 232, 189, 0.35), transparent 40%),
+        linear-gradient(130deg, #f6ecd4 0%, #f9d7cf 38%, #d9ecff 100%);
+      font-family: "Segoe UI", sans-serif;
+      color: #1e2435;
+    }
+    .wall { position: relative; width: 100vw; height: 100vh; }
+    .card {
+      position: absolute;
+      width: 170px;
+      height: 220px;
+      background: linear-gradient(160deg, #fffdfa, #f8f8f4 80%);
+      border: 1px solid rgba(56, 56, 56, 0.12);
+      border-radius: 12px;
+      box-shadow: 0 14px 24px rgba(0,0,0,0.22);
+      padding: 10px;
+      cursor: grab;
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease, box-shadow 0.45s ease;
+      user-select: none;
+      --rot: 0deg;
+    }
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 12px;
+      background: rgba(255, 238, 179, 0.65);
+      border: 1px solid rgba(70, 56, 33, 0.18);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .card::before {
+      top: -6px;
+      left: 16px;
+      transform: rotate(-8deg);
+    }
+    .card::after {
+      top: -6px;
+      right: 16px;
+      transform: rotate(10deg);
+    }
+    .card:hover {
+      transform: translateY(-8px) rotate(var(--rot));
+      box-shadow: 0 24px 34px rgba(0,0,0,0.28);
+    }
+    .photo {
+      height: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(25, 36, 52, 0.12);
+      background: #dde6f4;
+      margin-bottom: 0;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45);
+    }
+    .photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transform: scale(1.02);
+      transition: transform 0.45s ease, filter 0.45s ease;
+      filter: saturate(1.06) contrast(1.04);
+    }
+    .card:hover .photo img {
+      transform: scale(1.07);
+      filter: saturate(1.14) contrast(1.08);
+    }
+    .card.flip { transform: rotate(var(--rot)) rotateY(180deg) !important; }
+    .back {
+      position: absolute;
+      inset: 10px;
+      border-radius: 8px;
+      border: 1px dashed rgba(141, 106, 49, 0.4);
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0) 18px,
+          rgba(0, 0, 0, 0.035) 19px
+        ),
+        linear-gradient(180deg, #fff5c7, #ffeeb3);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      transform: rotateY(180deg);
+      backface-visibility: hidden;
+      color: #443018;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .front {
+      backface-visibility: hidden;
+      height: 100%;
+    }
+    .tip {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.72);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(0,0,0,0.15);
+      font-size: 13px;
+    }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+  <div class="tip px-3 py-2 rounded-3 shadow-sm small">Drag cards, double click to flip, and click background for confetti.</div>
+  <section class="wall" id="wall"></section>
+  <script>
+    const wall = document.getElementById("wall");
+    const photos = [
+      "PIC/ai_repair_20260207230242413.JPG.jpeg",
+      "PIC/IMG_1674.jpg.jpeg",
+      "PIC/IMG_1675.JPG.jpeg",
+      "PIC/IMG_1676.JPG.jpeg",
+      "PIC/quality_restoration_20260327112935006.JPEG",
+      "PIC/quality_restoration_20260327113020881.JPEG"
+    ];
+    const confetti = [];
+
+    function makeCard(i) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.left = (30 + Math.random() * (innerWidth - 220)) + "px";
+      card.style.top = (60 + Math.random() * (innerHeight - 280)) + "px";
+      const rot = `${Math.random() * 20 - 10}deg`;
+      card.style.setProperty("--rot", rot);
+      card.style.transform = `rotate(${rot})`;
+      const photo = photos[i % photos.length];
+      card.innerHTML = `<div class="front"><div class="photo"><img src="${photo}" alt="Memory photo ${i + 1}" loading="lazy" /></div></div><div class="back">A hidden note:<br/>you make ordinary days feel cinematic.</div>`;
+      wall.appendChild(card);
+
+      const img = card.querySelector("img");
+      img.addEventListener("load", () => {
+        const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+        const targetWidth = Math.max(140, Math.min(260, 170 + (ratio - 1) * 90));
+        const targetHeight = Math.max(190, Math.min(300, targetWidth / Math.max(0.65, ratio)));
+        card.style.width = `${targetWidth}px`;
+        card.style.height = `${targetHeight}px`;
+
+        // Keep card fully inside viewport after it changes size.
+        const maxLeft = Math.max(8, innerWidth - targetWidth - 8);
+        const maxTop = Math.max(8, innerHeight - targetHeight - 8);
+        card.style.left = Math.min(parseFloat(card.style.left), maxLeft) + "px";
+        card.style.top = Math.min(parseFloat(card.style.top), maxTop) + "px";
+      });
+
+      let offX = 0, offY = 0, drag = false;
+      card.addEventListener("mousedown", (e) => {
+        drag = true;
+        card.style.cursor = "grabbing";
+        offX = e.clientX - card.offsetLeft;
+        offY = e.clientY - card.offsetTop;
+        card.style.zIndex = 1000;
+      });
+      addEventListener("mousemove", (e) => {
+        if (!drag) return;
+        card.style.left = (e.clientX - offX) + "px";
+        card.style.top = (e.clientY - offY) + "px";
+      });
+      addEventListener("mouseup", () => {
+        drag = false;
+        card.style.cursor = "grab";
+        card.style.zIndex = "";
+      });
+      card.addEventListener("dblclick", () => card.classList.toggle("flip"));
+    }
+
+    for (let i = 0; i < 9; i++) makeCard(i);
+
+    wall.addEventListener("click", (e) => {
+      if (e.target.closest(".card")) return;
+      for (let i = 0; i < 80; i++) {
+        confetti.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -2 - Math.random() * 5,
+          life: 70,
+          h: Math.random() * 360
+        });
+      }
+    });
+
+    const fx = document.createElement("canvas");
+    fx.style.position = "fixed";
+    fx.style.inset = "0";
+    fx.style.pointerEvents = "none";
+    document.body.appendChild(fx);
+    const ctx = fx.getContext("2d");
+
+    function frame() {
+      fx.width = innerWidth;
+      fx.height = innerHeight;
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life--;
+        ctx.fillStyle = `hsla(${p.h}, 90%, 60%, ${p.life / 70})`;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        if (p.life <= 0) confetti.splice(i, 1);
+      }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+

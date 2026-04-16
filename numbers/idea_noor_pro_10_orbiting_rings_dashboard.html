@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Orbiting Rings Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 45%, #1f3459, #0b162c 65%, #050a16 100%);
+      color: #eaf7ff;
+      font-family: "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+    .core {
+      position: relative;
+      width: min(82vw, 520px);
+      aspect-ratio: 1;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(137, 220, 255, 0.55);
+      animation: spin 10s linear infinite;
+    }
+    .ring.r2 { inset: 10%; animation-duration: 14s; border-style: solid; }
+    .ring.r3 { inset: 20%; animation-duration: 18s; border-color: rgba(255, 215, 140, 0.65); }
+    .node {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #86f4ff;
+      box-shadow: 0 0 18px #86f4ff;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+    .center {
+      position: absolute;
+      inset: 35%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff2b9, #ffb882 65%, #a96545);
+      box-shadow: 0 0 40px rgba(255, 188, 127, 0.55);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 700;
+      color: #1b1520;
+      padding: 10px;
+    }
+    .panel {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      background: rgba(4, 12, 24, 0.62);
+      border: 1px solid rgba(146, 218, 255, 0.4);
+      border-radius: 12px;
+      padding: 10px;
+      width: min(280px, calc(100vw - 28px));
+      font-size: 13px;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+  <div class="core" id="core">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <div class="center" id="center">NOOR MY LOVE<br/>ORBIT</div>
+  </div>
+  <aside class="panel p-3 rounded-4 shadow" id="panel">Click any orbit node to open data details.</aside>
+  <script>
+    const core = document.getElementById("core");
+    const panel = document.getElementById("panel");
+    const datasets = [
+      { name: "Mood", value: "Calm / Radiant" },
+      { name: "Pulse", value: "84 bpm visual" },
+      { name: "Signals", value: "4 active streams" },
+      { name: "Glow", value: "High intensity" },
+      { name: "Orbit", value: "Synced" },
+      { name: "Color", value: "Marine Gold" }
+    ];
+
+    function nodeAt(angle, radius, idx) {
+      const n = document.createElement("button");
+      n.className = "node";
+      n.style.left = `${50 + Math.cos(angle) * radius}%`;
+      n.style.top = `${50 + Math.sin(angle) * radius}%`;
+      n.style.background = idx % 2 ? "#ffc284" : "#86f4ff";
+      n.style.boxShadow = idx % 2 ? "0 0 18px #ffc284" : "0 0 18px #86f4ff";
+      n.onclick = () => panel.textContent = `${datasets[idx].name}: ${datasets[idx].value}`;
+      core.appendChild(n);
+    }
+
+    for (let i = 0; i < datasets.length; i++) nodeAt((Math.PI * 2 * i) / datasets.length, 44 - (i % 3) * 10, i);
+
+    let active = false;
+    core.addEventListener("mousedown", () => active = true);
+    addEventListener("mouseup", () => active = false);
+    addEventListener("mousemove", (e) => {
+      if (!active) return;
+      const cx = innerWidth / 2;
+      const cy = innerHeight / 2;
+      const ang = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      core.style.transform = `rotate(${ang / 4}deg)`;
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+

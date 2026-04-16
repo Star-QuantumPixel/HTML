@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor | Moonlight Reveal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prata&family=Urbanist:wght@300;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090b15;
+      --violet: #262248;
+      --rose: #f1adc4;
+      --gold: #ffd7a8;
+      --cyan: #9de6ff;
+      --ink: #f9f6ff;
+      --panel: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Urbanist", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 10%, #2a2458, transparent 35%),
+                  radial-gradient(circle at 78% 90%, #3e214c, transparent 36%),
+                  linear-gradient(170deg, var(--bg), #16112a 52%, var(--violet));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      pointer-events: none;
+      animation: curtainGone 1.8s ease 1.2s forwards;
+    }
+
+    .curtain span {
+      background: linear-gradient(180deg, #0f0c1e, #251c3b);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .curtain span:last-child { border-right: none; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+
+    @keyframes curtainGone {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    .curtain.open span:first-child { animation: leftOpen 1.6s ease forwards; }
+    .curtain.open span:last-child { animation: rightOpen 1.6s ease forwards; }
+
+    @keyframes leftOpen { to { transform: translateX(-103%); } }
+    @keyframes rightOpen { to { transform: translateX(103%); } }
+
+    .fireflies {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fly {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 215, 168, 0.95);
+      box-shadow: 0 0 18px rgba(255, 215, 168, 0.9);
+      animation: flyMove linear infinite;
+    }
+
+    @keyframes flyMove {
+      from { transform: translateY(105vh) translateX(0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; }
+      to { transform: translateY(-12vh) translateX(40px) scale(1.2); opacity: 0; }
+    }
+
+    .container { width: min(1100px, 92vw); margin: 0 auto; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      backdrop-filter: blur(8px);
+      background: rgba(8, 9, 20, 0.56);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: "Prata", serif;
+      text-decoration: none;
+      color: var(--gold);
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-row a { color: var(--ink); text-decoration: none; opacity: 0.9; }
+
+    .hero {
+      min-height: 86vh;
+      display: grid;
+      align-items: center;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .hero h1 {
+      font-family: "Prata", serif;
+      font-size: clamp(2.1rem, 6.6vw, 4.8rem);
+      margin: 0;
+      line-height: 1.1;
+      max-width: 16ch;
+      margin-inline: auto;
+    }
+
+    .moon {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffdf4 10%, #ffe0b5 45%, rgba(255, 224, 181, 0.25) 65%, transparent 80%);
+      box-shadow: 0 0 40px rgba(255, 225, 180, 0.62);
+      animation: moonGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes moonGlow {
+      50% { transform: scale(1.06); box-shadow: 0 0 60px rgba(255, 225, 180, 0.7); }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(7px);
+    }
+
+    section { padding: 56px 0; }
+
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .reveal-card {
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+      transition: 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .reveal-card.show { transform: translateY(0) scale(1); opacity: 1; }
+
+    .reveal-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    h2 { font-family: "Prata", serif; font-size: clamp(1.7rem, 4vw, 2.7rem); margin-top: 0; }
+
+    .video-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #000;
+    }
+
+    .count {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .unit {
+      text-align: center;
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .unit strong { display: block; color: var(--gold); font-size: 1.25rem; }
+
+    @media (max-width: 760px) {
+      .count { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="curtain open" aria-hidden="true">
+    <span></span>
+    <span></span>
+  </div>
+  <div class="fireflies" id="flies" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container nav-row">
+      <a class="brand" href="#">Noor Moonlight</a>
+      <div>
+        <a href="#photos">Photos</a>
+        <a href="#videos">Videos</a>
+        <a href="#countdown">Birthday</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div>
+      <div class="moon"></div>
+      <h1>Tonight The Sky Knows Your Name, Noor</h1>
+      <p>A reveal-style gift page with opening curtains, floating fireflies, cinematic media blocks, and soft-glow motion.</p>
+    </div>
+  </header>
+
+  <section id="photos" class="container">
+    <h2>Moonlit Memories</h2>
+    <div class="reveal-grid" id="photosGrid"></div>
+  </section>
+
+  <section id="videos" class="container">
+    <h2>Motion Memories</h2>
+    <div class="video-wrap panel">
+      <video controls preload="metadata" src="PIC/IMG_0419.mov"></video>
+      <video controls preload="metadata" src="PIC/quality_restoration_20260321190012858.MP4"></video>
+    </div>
+  </section>
+
+  <section id="countdown" class="container">
+    <div class="panel">
+      <h2>Countdown to Noor's Birthday</h2>
+      <div class="count">
+        <div class="unit"><strong id="d">0</strong><span>Days</span></div>
+        <div class="unit"><strong id="h">0</strong><span>Hours</span></div>
+        <div class="unit"><strong id="m">0</strong><span>Minutes</span></div>
+        <div class="unit"><strong id="s">0</strong><span>Seconds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const pics = [
+      "PIC/ai_repair_20260207230242413.JPG.jpeg",
+      "PIC/IMG_1674.jpg.jpeg",
+      "PIC/IMG_1675.JPG.jpeg",
+      "PIC/IMG_1676.JPG.jpeg",
+      "PIC/quality_restoration_20260327112935006.JPEG",
+      "PIC/quality_restoration_20260327113020881.JPEG"
+    ];
+
+    const grid = document.getElementById("photosGrid");
+    pics.forEach((src, i) => {
+      const card = document.createElement("article");
+      card.className = "reveal-card panel";
+      card.style.transitionDelay = `${i * 90}ms`;
+      card.innerHTML = `<img src="${src}" alt="Noor photo ${i + 1}" loading="lazy" /><p>A beautiful memory ${i + 1}</p>`;
+      grid.appendChild(card);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("show");
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll(".reveal-card").forEach((c) => observer.observe(c));
+
+    const d = document.getElementById("d");
+    const h = document.getElementById("h");
+    const m = document.getElementById("m");
+    const s = document.getElementById("s");
+    const target = new Date("2026-04-24T00:00:00").getTime();
+
+    function updateCountdown() {
+      const diff = Math.max(0, target - Date.now());
+      d.textContent = String(Math.floor(diff / 86400000));
+      h.textContent = String(Math.floor(diff / 3600000) % 24).padStart(2, "0");
+      m.textContent = String(Math.floor(diff / 60000) % 60).padStart(2, "0");
+      s.textContent = String(Math.floor(diff / 1000) % 60).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const flies = document.getElementById("flies");
+    for (let i = 0; i < 32; i += 1) {
+      const fly = document.createElement("span");
+      fly.className = "fly";
+      fly.style.left = `${Math.random() * 100}%`;
+      fly.style.animationDuration = `${8 + Math.random() * 10}s`;
+      fly.style.animationDelay = `${Math.random() * 8}s`;
+      fly.style.opacity = String(0.4 + Math.random() * 0.6);
+      flies.appendChild(fly);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Ribbon Text Spiral</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <style>
+    body { margin: 0; overflow: hidden; background: radial-gradient(circle at 40% 30%, #362049, #170e23 60%, #07060c); }
+    canvas { display: block; }
+    .tip { position: fixed; top: 10px; left: 10px; font: 13px "Segoe UI"; color: #ffe9fb; background: rgba(25,15,36,.55); border: 1px solid rgba(255,190,236,.45); border-radius: 10px; padding: 7px 10px; }
+  </style>
+</head>
+<body class="m-0">
+  <canvas id="sp"></canvas>
+  <div class="tip">Move mouse to bend the text spiral</div>
+  <script>
+    const sp = document.getElementById('sp');
+    const ctx = sp.getContext('2d');
+    let w = 0, h = 0, t = 0;
+    let mouse = { x: innerWidth / 2, y: innerHeight / 2 };
+    const text = 'NOOR MY LOVE • ';
+
+    function rs() { w = sp.width = innerWidth; h = sp.height = innerHeight; }
+
+    function frame() {
+      t += 1;
+      ctx.fillStyle = 'rgba(8,6,16,.22)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+
+      const mx = (mouse.x - w / 2) / w;
+      const my = (mouse.y - h / 2) / h;
+
+      for (let i = 0; i < 240; i++) {
+        const a = i * 0.2 + t * 0.03;
+        const r = 16 + i * 2.5;
+        const x = Math.cos(a + mx * 4) * r;
+        const y = Math.sin(a + my * 4) * r * 0.66;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a + Math.PI / 2);
+        const ch = text[i % text.length];
+        const hue = (i * 2 + t * 1.2) % 360;
+        ctx.fillStyle = `hsla(${hue},95%,75%,0.82)`;
+        ctx.font = '700 16px Trebuchet MS';
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    addEventListener('resize', rs);
+    rs(); frame();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

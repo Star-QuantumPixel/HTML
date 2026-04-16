@@ -1,0 +1,568 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Reel Style Scene</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg1: #081223;
+      --bg2: #351c52;
+      --glass: rgba(255, 255, 255, 0.1);
+      --line: rgba(255, 255, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #f6f6ff;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 183, 220, 0.35), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(126, 215, 255, 0.24), transparent 42%),
+        linear-gradient(145deg, var(--bg1), var(--bg2) 45%, #13172e 100%);
+    }
+
+    .story-progress {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      z-index: 80;
+    }
+
+    .story-progress .track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.24);
+    }
+
+    .story-progress .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8ff9ff, #ffd5f2);
+      transition: width 120ms linear;
+    }
+
+    .profile-chip {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 81;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.34);
+      color: #f2f7ff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: radial-gradient(#ffffff 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      perspective: 1400px;
+      padding: 20px;
+    }
+
+    .deck {
+      position: relative;
+      width: min(92vw, 920px);
+      height: min(70vh, 560px);
+      transform-style: preserve-3d;
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 40px rgba(0, 0, 0, 0.42);
+      transform-origin: center;
+      transition: transform 950ms cubic-bezier(.2,.8,.2,1), opacity 950ms ease, filter 950ms ease;
+      opacity: 0;
+      background: #1c2542;
+    }
+
+    .card .img {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.1) contrast(1.04);
+      transform: scale(1.03);
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6, 5, 15, 0.76), rgba(6, 5, 15, 0.2) 45%, rgba(6, 5, 15, 0.05));
+    }
+
+    .caption {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 20px;
+      z-index: 2;
+    }
+
+    .caption h2 {
+      margin: 0;
+      font-size: clamp(24px, 4.5vw, 46px);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      text-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .caption p {
+      margin: 8px 0 0;
+      color: rgba(235, 245, 255, 0.9);
+      font-size: clamp(12px, 1.8vw, 16px);
+      max-width: 620px;
+    }
+
+    .card.active {
+      opacity: 1;
+      transform: translateZ(80px) rotateY(0deg) scale(1);
+      filter: blur(0);
+      z-index: 3;
+    }
+
+    .card.prev {
+      opacity: 0.45;
+      transform: translateX(-11%) translateZ(-100px) rotateY(13deg) scale(0.9);
+      filter: blur(1px);
+      z-index: 2;
+    }
+
+    .card.next {
+      opacity: 0.45;
+      transform: translateX(11%) translateZ(-100px) rotateY(-13deg) scale(0.9);
+      filter: blur(1px);
+      z-index: 2;
+    }
+
+    .hud {
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      width: min(360px, calc(100vw - 28px));
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .hud-title {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c5e8ff;
+      margin-bottom: 4px;
+    }
+
+    .hud h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .controls button { font-size: 13px; }
+
+    .music {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .side-actions {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 60;
+      display: grid;
+      gap: 8px;
+    }
+
+    .side-actions button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.34);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: transform 220ms ease, background 220ms ease;
+    }
+
+    .side-actions button:hover {
+      transform: translateY(-2px) scale(1.04);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .side-actions button.liked {
+      background: rgba(255, 118, 171, 0.52);
+      border-color: rgba(255, 206, 228, 0.86);
+      box-shadow: 0 0 18px rgba(255, 118, 171, 0.65);
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #d7ebff;
+      z-index: 40;
+    }
+
+    @keyframes drift {
+      from { transform: scale(1.03) translateX(-1.2%) translateY(-1.4%); }
+      to { transform: scale(1.06) translateX(1.2%) translateY(1.2%); }
+    }
+
+    @media (max-width: 700px) {
+      .deck { height: min(65vh, 480px); }
+      .caption { left: 16px; right: 16px; bottom: 14px; }
+      .hud { width: calc(100vw - 20px); left: 10px; top: 10px; }
+      .story-progress { top: 8px; gap: 5px; }
+      .profile-chip { top: 16px; }
+      .side-actions { right: 8px; bottom: 12px; }
+      .side-actions button { width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body class="m-0">
+  <div class="story-progress" aria-hidden="true">
+    <div class="track"><div class="fill" id="fill0"></div></div>
+    <div class="track"><div class="fill" id="fill1"></div></div>
+    <div class="track"><div class="fill" id="fill2"></div></div>
+  </div>
+  <div class="profile-chip">NOOR MY LOVE • REEL</div>
+
+  <canvas id="fx"></canvas>
+  <div class="grain"></div>
+
+  <section class="stage">
+    <div class="deck" id="deck">
+      <article class="card active">
+        <div class="img" style="background-image:linear-gradient(130deg,#4f3f8b,#2d578f,#7ad4ff);"></div>
+        <div class="caption">
+          <h2>Noor My Love</h2>
+          <p>Every frame feels like a memory stitched in light.</p>
+        </div>
+      </article>
+      <article class="card next">
+        <div class="img" style="background-image:linear-gradient(130deg,#8d2e66,#ff6fa2,#ffc7dd);"></div>
+        <div class="caption">
+          <h2>Cinematic Motion</h2>
+          <p>Soft 3D transitions, depth blur, and elegant camera rhythm.</p>
+        </div>
+      </article>
+      <article class="card prev">
+        <div class="img" style="background-image:linear-gradient(130deg,#1a596d,#2ca2a5,#8de8db);"></div>
+        <div class="caption">
+          <h2>Dream Layers</h2>
+          <p>Parallax particles and atmosphere for a premium reel vibe.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <aside class="hud">
+    <div class="hud-title">Reel Style</div>
+    <h1>Noor My Love Scene</h1>
+    <div class="controls">
+      <button class="btn btn-light btn-sm" id="prevBtn">Prev</button>
+      <button class="btn btn-light btn-sm" id="playBtn">Pause</button>
+      <button class="btn btn-light btn-sm" id="nextBtn">Next</button>
+    </div>
+    <div class="music">
+      <label class="small">Background music (choose your own file)</label>
+      <input class="form-control form-control-sm" id="musicFile" type="file" accept="audio/*" />
+      <button class="btn btn-outline-light btn-sm" id="musicToggle">Play Music</button>
+    </div>
+  </aside>
+
+  <div class="side-actions" aria-label="Reel Actions">
+    <button id="likeBtn" title="Like">❤</button>
+    <button id="sparkBtn" title="Spark">✦</button>
+    <button id="muteBtn" title="Mute music">♪</button>
+  </div>
+
+  <div class="footer">Move mouse for subtle parallax • Auto transitions every 4.2 seconds</div>
+
+  <audio id="bgAudio" loop></audio>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const cards = [...deck.querySelectorAll(".card")];
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const playBtn = document.getElementById("playBtn");
+    const fills = [
+      document.getElementById("fill0"),
+      document.getElementById("fill1"),
+      document.getElementById("fill2")
+    ];
+    const likeBtn = document.getElementById("likeBtn");
+    const sparkBtn = document.getElementById("sparkBtn");
+    const muteBtn = document.getElementById("muteBtn");
+
+    let index = 0;
+    let autoplay = true;
+    let elapsed = 0;
+    let lastTs = 0;
+    const slideDuration = 4200;
+
+    function updateCards() {
+      cards.forEach((card, i) => {
+        card.classList.remove("active", "prev", "next");
+        if (i === index) card.classList.add("active");
+        else if (i === (index - 1 + cards.length) % cards.length) card.classList.add("prev");
+        else if (i === (index + 1) % cards.length) card.classList.add("next");
+      });
+    }
+
+    function nextSlide() {
+      index = (index + 1) % cards.length;
+      elapsed = 0;
+      updateCards();
+    }
+
+    function prevSlide() {
+      index = (index - 1 + cards.length) % cards.length;
+      elapsed = 0;
+      updateCards();
+    }
+
+    function setAutoplay(on) {
+      autoplay = on;
+      playBtn.textContent = on ? "Pause" : "Play";
+    }
+
+    function updateProgressBars() {
+      fills.forEach((bar, i) => {
+        if (i < index) bar.style.width = "100%";
+        else if (i > index) bar.style.width = "0%";
+        else bar.style.width = `${Math.min(100, (elapsed / slideDuration) * 100)}%`;
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      prevSlide();
+      if (autoplay) setAutoplay(true);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      nextSlide();
+      if (autoplay) setAutoplay(true);
+    });
+
+    playBtn.addEventListener("click", () => setAutoplay(!autoplay));
+
+    let wheelLock = false;
+    addEventListener("wheel", (e) => {
+      if (wheelLock) return;
+      wheelLock = true;
+      if (e.deltaY > 0) nextSlide();
+      else prevSlide();
+      setTimeout(() => { wheelLock = false; }, 420);
+    }, { passive: true });
+
+    let touchStartY = 0;
+    addEventListener("touchstart", (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    addEventListener("touchend", (e) => {
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dy) < 30) return;
+      if (dy < 0) nextSlide();
+      else prevSlide();
+    }, { passive: true });
+
+    addEventListener("mousemove", (e) => {
+      const cx = innerWidth / 2;
+      const cy = innerHeight / 2;
+      const dx = (e.clientX - cx) / cx;
+      const dy = (e.clientY - cy) / cy;
+      deck.style.transform = `rotateY(${dx * 4}deg) rotateX(${dy * -3}deg)`;
+    });
+
+    const fx = document.getElementById("fx");
+    const ctx = fx.getContext("2d");
+    const particles = [];
+
+    function resizeFx() {
+      fx.width = innerWidth;
+      fx.height = innerHeight;
+      if (particles.length === 0) {
+        for (let i = 0; i < 160; i++) {
+          particles.push({
+            x: Math.random() * fx.width,
+            y: Math.random() * fx.height,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: 0.15 + Math.random() * 0.45,
+            r: 0.6 + Math.random() * 1.8,
+            a: 0.2 + Math.random() * 0.5
+          });
+        }
+      }
+    }
+
+    function animateFx() {
+      ctx.clearRect(0, 0, fx.width, fx.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.life !== undefined) p.life -= 1;
+        if (p.y > fx.height + 10) {
+          p.y = -10;
+          p.x = Math.random() * fx.width;
+        }
+        if (p.x < -10) p.x = fx.width + 10;
+        if (p.x > fx.width + 10) p.x = -10;
+        ctx.fillStyle = `rgba(230, 245, 255, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        if (particles[i].life !== undefined && particles[i].life <= 0) particles.splice(i, 1);
+      }
+      requestAnimationFrame(animateFx);
+    }
+
+    const bgAudio = document.getElementById("bgAudio");
+    const musicFile = document.getElementById("musicFile");
+    const musicToggle = document.getElementById("musicToggle");
+
+    let audioReady = false;
+
+    musicFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      bgAudio.src = url;
+      audioReady = true;
+      musicToggle.textContent = "Play Music";
+    });
+
+    musicToggle.addEventListener("click", async () => {
+      if (!audioReady) {
+        musicToggle.textContent = "Choose audio first";
+        setTimeout(() => { musicToggle.textContent = "Play Music"; }, 1200);
+        return;
+      }
+      if (bgAudio.paused) {
+        try {
+          await bgAudio.play();
+          musicToggle.textContent = "Pause Music";
+        } catch {
+          musicToggle.textContent = "Tap again";
+        }
+      } else {
+        bgAudio.pause();
+        musicToggle.textContent = "Play Music";
+      }
+    });
+
+    likeBtn.addEventListener("click", () => {
+      likeBtn.classList.toggle("liked");
+    });
+
+    sparkBtn.addEventListener("click", () => {
+      for (let i = 0; i < 40; i++) {
+        particles.push({
+          x: innerWidth * (0.45 + Math.random() * 0.1),
+          y: innerHeight * (0.45 + Math.random() * 0.1),
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: -1 - Math.random() * 2,
+          r: 1 + Math.random() * 2.4,
+          a: 0.45 + Math.random() * 0.4,
+          life: 80 + Math.random() * 40
+        });
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      bgAudio.muted = !bgAudio.muted;
+      muteBtn.textContent = bgAudio.muted ? "🔇" : "♪";
+    });
+
+    function timelineTick(ts) {
+      if (!lastTs) lastTs = ts;
+      const delta = ts - lastTs;
+      lastTs = ts;
+      if (autoplay) {
+        elapsed += delta;
+        if (elapsed >= slideDuration) nextSlide();
+      }
+      updateProgressBars();
+      requestAnimationFrame(timelineTick);
+    }
+
+    addEventListener("resize", resizeFx);
+    resizeFx();
+    animateFx();
+    setAutoplay(true);
+    updateCards();
+    updateProgressBars();
+    requestAnimationFrame(timelineTick);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

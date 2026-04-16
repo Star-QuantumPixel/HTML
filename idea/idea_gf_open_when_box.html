@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Open When Box</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <style>
+    body { margin:0; min-height:100vh; overflow:hidden; background: radial-gradient(circle at 20% 15%, #2b2f69, #1a1738 48%, #090814); font-family: "Segoe UI", sans-serif; color:#f4f7ff; }
+    canvas { position:fixed; inset:0; display:block; }
+    .wrap { position:relative; z-index:2; min-height:100vh; display:grid; place-items:center; padding:18px; }
+    .cardx { width:min(760px, 95vw); background:rgba(10,16,36,.58); border:1px solid rgba(168,205,255,.35); border-radius:18px; backdrop-filter: blur(8px); padding:20px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,.35); }
+    h1 { font:800 clamp(26px,5vw,46px) "Trebuchet MS"; margin:0 0 10px; }
+    p { margin:0 0 14px; color:#d7e7ff; }
+    .reveal { min-height:54px; margin-top:14px; font-weight:700; color:#ffd6ef; text-shadow:0 0 14px rgba(255,132,198,.55); opacity:0; transform:translateY(6px); transition:.35s ease; }
+    .reveal.show { opacity:1; transform:translateY(0); }
+    .topbar { position:fixed; top:10px; left:10px; z-index:3; }
+  </style>
+</head>
+<body class="m-0">
+  <canvas id="fx"></canvas>
+  <div class="topbar"><a class="btn btn-sm btn-light" href="idea_gf_all_launcher.html">Back to All Ideas</a></div>
+  <div class="wrap">
+    <section class="cardx">
+      <h1>Open When Box</h1>
+      <p>Open mood cards with comforting notes.</p>
+      <button id="go" class="btn btn-danger btn-sm px-4">Open Card</button>
+      <div id="out" class="reveal">Open when you miss me: I am with you in every heartbeat.</div>
+    </section>
+  </div>
+
+  <script>
+    const fx = document.getElementById('fx');
+    const ctx = fx.getContext('2d');
+    let w = 0, h = 0, t = 0;
+    const stars = [];
+    const hearts = [];
+
+    function rs() {
+      w = fx.width = innerWidth;
+      h = fx.height = innerHeight;
+      stars.length = 0;
+      for (let i = 0; i < 140; i++) stars.push({ x: Math.random() * w, y: Math.random() * h, s: Math.random() * 1.7 + .4, a: Math.random() * 6.2 });
+    }
+
+    function burst(cx, cy) {
+      for (let i = 0; i < 36; i++) {
+        const a = Math.PI * 2 * i / 36;
+        hearts.push({ x: cx, y: cy, vx: Math.cos(a) * (1 + Math.random() * 2.6), vy: Math.sin(a) * (1 + Math.random() * 2.6), life: 90 + Math.random() * 50, h: 320 + Math.random() * 30 });
+      }
+    }
+
+    function drawHeart(x, y, s, a, hue) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "hsla(" + hue + ",95%,72%," + a + ")";
+      ctx.beginPath();
+      ctx.moveTo(0, .35);
+      ctx.bezierCurveTo(0, -.2, -.8, -.2, -.8, .3);
+      ctx.bezierCurveTo(-.8, .7, -.45, 1, 0, 1.25);
+      ctx.bezierCurveTo(.45, 1, .8, .7, .8, .3);
+      ctx.bezierCurveTo(.8, -.2, 0, -.2, 0, .35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function frame() {
+      t += 1;
+      ctx.fillStyle = 'rgba(5,8,18,.24)';
+      ctx.fillRect(0, 0, w, h);
+
+      for (const s of stars) {
+        s.a += .02;
+        const op = .2 + (Math.sin(s.a) + 1) * .2;
+        ctx.fillStyle = "rgba(205,225,255," + op + ")";
+        ctx.fillRect(s.x, s.y, s.s, s.s);
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const p = hearts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += .01; p.life -= 1;
+        drawHeart(p.x, p.y, 4, p.life / 140, p.h);
+        if (p.life <= 0) hearts.splice(i, 1);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('go').addEventListener('click', (e) => {
+      const out = document.getElementById('out');
+      out.classList.add('show');
+      const r = e.target.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top);
+    });
+
+    addEventListener('click', (e) => { if (Math.random() < .35) burst(e.clientX, e.clientY); });
+    addEventListener('resize', rs);
+    rs();
+    frame();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+

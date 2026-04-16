@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Liquid Typography Canvas</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #143347, #081620 60%, #02070b 100%);
+      font-family: "Segoe UI", sans-serif;
+      color: #d8f6ff;
+    }
+    canvas { display: block; }
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(7, 18, 28, 0.68);
+      border: 1px solid rgba(161, 235, 255, 0.4);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button, input {
+      border: 1px solid rgba(161, 235, 255, 0.45);
+      background: rgba(14, 33, 49, 0.92);
+      color: #d8f6ff;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    button { cursor: pointer; }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+  <canvas id="liquid"></canvas>
+  <div class="toolbar">
+    <input class="form-control form-control-sm" id="txt" value="NOOR MY LOVE" maxlength="14" />
+    <button class="btn btn-sm btn-light" id="apply">Apply Text</button>
+    <button class="btn btn-sm btn-light" id="metal">Metal Glow</button>
+    <button class="btn btn-sm btn-light" id="ocean">Ocean Ink</button>
+  </div>
+  <script>
+    const c = document.getElementById("liquid");
+    const x = c.getContext("2d");
+    let w = 0, h = 0;
+    let points = [];
+    let hueBase = 190;
+    const ripples = [];
+
+    function resize() {
+      w = c.width = innerWidth;
+      h = c.height = innerHeight;
+      build(document.getElementById("txt").value || "NOOR MY LOVE");
+    }
+
+    function build(text) {
+      const off = document.createElement("canvas");
+      off.width = 900; off.height = 320;
+      const ox = off.getContext("2d");
+      ox.fillStyle = "#fff";
+      ox.textAlign = "center";
+      ox.textBaseline = "middle";
+      ox.font = "900 220px Georgia";
+      ox.fillText(text.toUpperCase(), off.width / 2, off.height / 2);
+      const d = ox.getImageData(0, 0, off.width, off.height).data;
+      points = [];
+      for (let y = 0; y < off.height; y += 6) {
+        for (let z = 0; z < off.width; z += 6) {
+          const i = (y * off.width + z) * 4;
+          if (d[i + 3] > 50 && Math.random() < 0.75) {
+            points.push({
+              x: (z / off.width) * (w * 0.8) + w * 0.1,
+              y: (y / off.height) * (h * 0.42) + h * 0.26,
+              ox: (z / off.width) * (w * 0.8) + w * 0.1,
+              oy: (y / off.height) * (h * 0.42) + h * 0.26
+            });
+          }
+        }
+      }
+    }
+
+    function frame(ts) {
+      x.fillStyle = "rgba(3, 9, 14, 0.23)";
+      x.fillRect(0, 0, w, h);
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.r += 2.3;
+        r.life -= 1;
+        if (r.life <= 0) ripples.splice(i, 1);
+      }
+
+      for (const p of points) {
+        let fx = 0, fy = 0;
+        for (const r of ripples) {
+          const dx = p.x - r.x;
+          const dy = p.y - r.y;
+          const d = Math.hypot(dx, dy) + 1;
+          if (d < r.r + 60 && d > r.r - 60) {
+            const f = (1 - Math.abs(d - r.r) / 60) * 2.2;
+            fx += (dx / d) * f;
+            fy += (dy / d) * f;
+          }
+        }
+        p.x += (p.ox + fx - p.x) * 0.15;
+        p.y += (p.oy + fy - p.y) * 0.15;
+        const h0 = hueBase + Math.sin((p.x + ts * 0.08) * 0.01) * 22;
+        x.fillStyle = `hsla(${h0}, 88%, 65%, 0.8)`;
+        x.fillRect(p.x, p.y, 3, 3);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    c.addEventListener("mousemove", (e) => {
+      if (Math.random() < 0.3) ripples.push({ x: e.clientX, y: e.clientY, r: 2, life: 26 });
+    });
+    c.addEventListener("click", (e) => ripples.push({ x: e.clientX, y: e.clientY, r: 2, life: 46 }));
+    document.getElementById("apply").onclick = () => build(document.getElementById("txt").value || "NOOR MY LOVE");
+    document.getElementById("metal").onclick = () => hueBase = 34;
+    document.getElementById("ocean").onclick = () => hueBase = 190;
+    addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(frame);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+

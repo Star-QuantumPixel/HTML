@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>This is for you</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            /* Improved Background: Deep radial gradient */
+            background: radial-gradient(circle at center, #1a0010 0%, #050005 100%);
+            font-family: 'Courier New', Courier, monospace;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .text-title {
+            color: #ffffff;
+            margin-top: 6vh;
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            letter-spacing: 4px;
+            text-transform: lowercase;
+            text-shadow: 0 0 12px rgba(255, 102, 153, 0.9);
+            animation: pulse 2s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+        .floater {
+            position: absolute;
+            font-size: clamp(20px, 3vw, 30px);
+            bottom: -50px;
+            opacity: 0;
+            animation: floatUp linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            15% { opacity: 1; transform: translateY(-15vh) scale(1); }
+            85% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div id="ui-layer">
+        <div class="text-title">this is for you</div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        class ValentineScene {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                
+                // Interaction tracking
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.targetX = 0;
+                this.targetY = 0;
+                
+                this.initScene();
+                this.initPostProcessing();
+                this.createCenterHeart();
+                this.createParticleSystem();
+                this.initLights();
+                this.initUI();
+                this.addEventListeners();
+                
+                this.clock = new THREE.Clock();
+                this.animate();
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.FogExp2(0x050005, 0.015); // Softer fog
+
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+                this.camera.position.z = 16;
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Performance optimization
+                this.container.appendChild(this.renderer.domElement);
+                
+                // Parent group for parallax rotation
+                this.sceneGroup = new THREE.Group();
+                this.scene.add(this.sceneGroup);
+            }
+
+            initPostProcessing() {
+                this.renderScene = new RenderPass(this.scene, this.camera);
+                
+                // Tuned bloom for a softer, more cinematic glow
+                this.bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight), 
+                    1.2,  // Strength
+                    0.8,  // Radius
+                    0.1   // Threshold
+                );
+
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(this.renderScene);
+                this.composer.addPass(this.bloomPass);
+            }
+
+            initLights() {
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+                this.scene.add(ambientLight);
+
+                const pointLight = new THREE.PointLight(0xff3366, 100, 100);
+                pointLight.position.set(2, 5, 8);
+                this.scene.add(pointLight);
+
+                const fillLight = new THREE.PointLight(0xff99cc, 50, 100);
+                fillLight.position.set(-5, -2, 5);
+                this.scene.add(fillLight);
+            }
+
+            createCenterHeart() {
+                const shape = new THREE.Shape();
+                const x = 0, y = 0;
+                shape.moveTo(x + 2.5, y + 2.5);
+                shape.bezierCurveTo(x + 2.5, y + 2.5, x + 2.0, y, x, y);
+                shape.bezierCurveTo(x - 3.0, y, x - 3.0, y + 3.5, x - 3.0, y + 3.5);
+                shape.bezierCurveTo(x - 3.0, y + 5.5, x - 1.0, y + 7.7, x + 2.5, y + 9.5);
+                shape.bezierCurveTo(x + 6.0, y + 7.7, x + 8.0, y + 5.5, x + 8.0, y + 3.5);
+                shape.bezierCurveTo(x + 8.0, y + 3.5, x + 8.0, y, x + 5.0, y);
+                shape.bezierCurveTo(x + 3.5, y, x + 2.5, y + 2.5, x + 2.5, y + 2.5);
+
+                const extrudeSettings = { depth: 1.5, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.8, bevelThickness: 0.8 };
+                const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                geometry.center();
+                geometry.rotateZ(Math.PI);
+                geometry.scale(0.2, 0.2, 0.2);
+
+                // Premium Material (Physical)
+                const material = new THREE.MeshPhysicalMaterial({ 
+                    color: 0xff1a53, 
+                    roughness: 0.3,
+                    metalness: 0.2,
+                    clearcoat: 0.5,
+                    clearcoatRoughness: 0.2,
+                    flatShading: true 
+                });
+                
+                this.centerHeart = new THREE.Mesh(geometry, material);
+                this.sceneGroup.add(this.centerHeart);
+            }
+
+            createParticleSystem() {
+                const count = 3500;
+                const geometry = new THREE.BufferGeometry();
+                
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const scales = new Float32Array(count);
+                
+                // Upgraded color palette
+                const colorPalette = [
+                    new THREE.Color(0xff3366), 
+                    new THREE.Color(0xff99cc), 
+                    new THREE.Color(0xffffff), 
+                    new THREE.Color(0xff0044),
+                    new THREE.Color(0xffb3d9)
+                ];
+
+                for (let i = 0; i < count; i++) {
+                    const i3 = i * 3;
+                    scales[i] = Math.random() * 0.4 + 0.1;
+                    
+                    const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    colors[i3 + 0] = color.r;
+                    colors[i3 + 1] = color.g;
+                    colors[i3 + 2] = color.b;
+                    
+                    const t = Math.PI * 2 * Math.random();
+                    const spread = Math.random() * 1.8; 
+                    
+                    let pX = 16 * Math.pow(Math.sin(t), 3);
+                    let pY = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                    let pZ = (Math.random() - 0.5) * 5;
+
+                    const scaleFactor = 0.35;
+                    
+                    positions[i3 + 0] = (pX * scaleFactor) + (Math.random() - 0.5) * spread;
+                    positions[i3 + 1] = (pY * scaleFactor) + (Math.random() - 0.5) * spread;
+                    positions[i3 + 2] = pZ + (Math.random() - 0.5) * spread;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('customColor', new THREE.BufferAttribute(colors, 3));
+                geometry.setAttribute('scale', new THREE.BufferAttribute(scales, 1));
+
+                const material = new THREE.ShaderMaterial({
+                    uniforms: { time: { value: 0 } },
+                    vertexShader: `
+                        attribute float scale;
+                        attribute vec3 customColor;
+                        varying vec3 vColor;
+                        uniform float time;
+                        void main() {
+                            vColor = customColor;
+                            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                            // Add a subtle pulsing effect to the particles
+                            float pulse = sin(time * 2.0 + scale * 10.0) * 0.2 + 0.8;
+                            gl_PointSize = scale * pulse * (220.0 / -mvPosition.z);
+                            gl_Position = projectionMatrix * mvPosition;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        void main() {
+                            float dist = length(gl_PointCoord - vec2(0.5));
+                            if (dist > 0.5) discard;
+                            // Soft edge for particles
+                            float alpha = smoothstep(0.5, 0.1, dist);
+                            gl_FragColor = vec4(vColor, alpha);
+                        }
+                    `,
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+
+                this.particleSystem = new THREE.Points(geometry, material);
+                this.sceneGroup.add(this.particleSystem);
+            }
+
+            initUI() {
+                const uiLayer = document.getElementById('ui-layer');
+                const emojis = ['💖', '💕', '✨', '🌸', '💫'];
+                
+                setInterval(() => {
+                    const floater = document.createElement('div');
+                    floater.className = 'floater';
+                    floater.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    floater.style.left = (Math.random() * 80 + 10) + 'vw'; 
+                    
+                    const duration = Math.random() * 3 + 5; 
+                    floater.style.animationDuration = duration + 's';
+                    
+                    uiLayer.appendChild(floater);
+                    setTimeout(() => floater.remove(), duration * 1000);
+                }, 1200);
+            }
+
+            addEventListeners() {
+                window.addEventListener('resize', this.onWindowResize.bind(this));
+                document.addEventListener('mousemove', this.onMouseMove.bind(this));
+                document.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: true });
+            }
+
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.composer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            onMouseMove(event) {
+                const windowHalfX = window.innerWidth / 2;
+                const windowHalfY = window.innerHeight / 2;
+                this.mouseX = (event.clientX - windowHalfX) * 0.001;
+                this.mouseY = (event.clientY - windowHalfY) * 0.001;
+            }
+
+            onTouchMove(event) {
+                if (event.touches.length > 0) {
+                    const windowHalfX = window.innerWidth / 2;
+                    const windowHalfY = window.innerHeight / 2;
+                    this.mouseX = (event.touches[0].clientX - windowHalfX) * 0.001;
+                    this.mouseY = (event.touches[0].clientY - windowHalfY) * 0.001;
+                }
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                
+                const elapsedTime = this.clock.getElapsedTime();
+
+                // Parallax easing
+                this.targetX = this.mouseX * 0.8;
+                this.targetY = this.mouseY * 0.8;
+                this.sceneGroup.rotation.y += 0.05 * (this.targetX - this.sceneGroup.rotation.y);
+                this.sceneGroup.rotation.x += 0.05 * (this.targetY - this.sceneGroup.rotation.x);
+
+                // Constant rotation
+                this.centerHeart.rotation.y = elapsedTime * 0.6;
+                this.centerHeart.position.y = Math.sin(elapsedTime * 2) * 0.15;
+
+                this.particleSystem.rotation.y = elapsedTime * -0.15;
+                this.particleSystem.rotation.z = Math.sin(elapsedTime * 0.4) * 0.08;
+                
+                // Update particle shader time for pulsing
+                this.particleSystem.material.uniforms.time.value = elapsedTime;
+
+                this.composer.render();
+            }
+        }
+
+        // Initialize application
+        new ValentineScene();
+    </script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Something Special</title>
+        <style>
+                @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400&display=swap');
+
+                body, html {
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: linear-gradient(135deg, #160024 0%, #000000 50%, #2b0016 100%);
+                        font-family: 'Balsamiq Sans', cursive, sans-serif;
+                        color: white;
+                        overflow: hidden;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        text-align: center;
+                }
+
+                /* Floating Stars Background */
+                .stars {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        pointer-events: none;
+                        z-index: 0;
+                }
+
+                .star {
+                        position: absolute;
+                        background: white;
+                        border-radius: 50%;
+                        animation: twinkle linear infinite;
+                }
+
+                @keyframes twinkle {
+                        0% { opacity: 0; transform: translateY(0); }
+                        50% { opacity: 1; }
+                        100% { opacity: 0; transform: translateY(-50px); }
+                }
+
+                /* Container and Screens */
+                #app-container {
+                        position: relative;
+                        z-index: 10;
+                        width: 90%;
+                        max-width: 500px;
+                        height: 80%;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                }
+
+                .screen {
+                        position: absolute;
+                        width: 100%;
+                        opacity: 0;
+                        pointer-events: none;
+                        transition: opacity 1s ease-in-out;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                }
+
+                .screen.active {
+                        opacity: 1;
+                        pointer-events: auto;
+                }
+
+                /* Images */
+                img {
+                        width: 150px;
+                        height: 150px;
+                        object-fit: contain;
+                        margin-bottom: 20px;
+                }
+
+                /* Typography */
+                h1 {
+                        font-size: 1.8rem;
+                        margin: 10px 0;
+                        letter-spacing: 1px;
+                        text-shadow: 0 0 10px rgba(255,255,255,0.3);
+                }
+
+                p {
+                        font-size: 1.1rem;
+                        color: #d1d1d1;
+                        margin-bottom: 30px;
+                }
+
+                .lyric-text {
+                        font-size: 2rem;
+                        font-style: italic;
+                        color: #ffd1dc;
+                        text-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+                        transition: opacity 1s ease-in-out;
+                }
+
+                /* Buttons */
+                button {
+                        padding: 12px 30px;
+                        font-size: 1.2rem;
+                        font-family: inherit;
+                        color: white;
+                        background: linear-gradient(45deg, #ff3366, #ff6699);
+                        border: none;
+                        border-radius: 30px;
+                        cursor: pointer;
+                        box-shadow: 0 5px 15px rgba(255, 51, 102, 0.4);
+                        transition: transform 0.2s, box-shadow 0.2s;
+                        outline: none;
+                }
+
+                button:hover {
+                        transform: scale(1.05);
+                        box-shadow: 0 8px 20px rgba(255, 51, 102, 0.6);
+                }
+        </style>
+</head>
+<body>
+
+        <div class="stars" id="stars-container"></div>
+
+        <div id="app-container">
+                <div class="screen active" id="screen1">
+                        <img class="cat-sticker" src="https://media.tenor.com/images/3a8d11c5f3ea7b311394c8ecba0d37e4/tenor.gif" alt="Cute Character">
+                        <h1>I have a little secret for you...</h1>
+                        <p>And trust me... only YOU deserve this ✨</p>
+                        <button onclick="nextScreen('screen1', 'screen2')">Open it 🎁</button>
+                </div>
+
+                <div class="screen" id="screen2">
+                        <img class="cat-sticker" src="https://media.tenor.com/images/9924f0c43d2c88d8b671a5adfa8e6459/tenor.gif" alt="Pleading Cat">
+                        <h1>Are you really ready to know...?</h1>
+                        <br>
+                        <button onclick="startLyrics()">Show Me 💖</button>
+                </div>
+
+                <div class="screen" id="screen3">
+                        <h1 class="lyric-text" id="lyric-display"></h1>
+                </div>
+
+                <div class="screen" id="screen4">
+                        <img class="cat-sticker" src="https://media.tenor.com/images/6f5db2839a2d61d120a1db6f5221ff62/tenor.gif" alt="Cat with Rose">
+                        <h1 style="color: #ffb3c6;">For My Haseen Girl 💖</h1>
+                </div>
+        </div>
+
+        <script>
+                // Updated Data for the lyrics sequence
+                const lyrics = [
+                        "Jis Pe Rakhe Tum Ne Kadam",
+                        "Ab Se Mera Bhi Raasta Hai",
+                        "Jaise Mera Tum Se Koi",
+                        "Pichle Janam Ka Vaasta Hai"
+                ];
+
+                // Utility function to handle screen transitions
+                function nextScreen(currentId, nextId) {
+                        document.getElementById(currentId).classList.remove('active');
+                        setTimeout(() => {
+                                document.getElementById(nextId).classList.add('active');
+                        }, 1000); // Wait for the fade-out to finish before fading in
+                }
+
+                // Helper to wait a specific amount of time
+                const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+                // Logic for the lyrics animation
+                async function startLyrics() {
+                        // Hide screen 2 and show screen 3
+                        document.getElementById('screen2').classList.remove('active');
+                        await sleep(1000);
+            
+                        const screen3 = document.getElementById('screen3');
+                        const lyricDisplay = document.getElementById('lyric-display');
+                        screen3.classList.add('active');
+
+                        // Loop through each lyric
+                        for (let i = 0; i < lyrics.length; i++) {
+                                lyricDisplay.style.opacity = 0; // Ensure hidden initially
+                                await sleep(500); 
+                
+                                lyricDisplay.innerText = lyrics[i];
+                                lyricDisplay.style.opacity = 1; // Fade in
+                
+                                await sleep(2500); // Hold the lyric on screen for 2.5 seconds
+                
+                                lyricDisplay.style.opacity = 0; // Fade out
+                                await sleep(1000); // Wait for fade out to complete
+                        }
+
+                        // Transition to the final screen
+                        screen3.classList.remove('active');
+                        await sleep(1000);
+                        document.getElementById('screen4').classList.add('active');
+                }
+
+                // Generate background stars
+                function createStars() {
+                        const container = document.getElementById('stars-container');
+                        for (let i = 0; i < 40; i++) {
+                                const star = document.createElement('div');
+                                star.classList.add('star');
+                                // Randomize positions, sizes, and animation durations
+                                star.style.left = Math.random() * 100 + 'vw';
+                                star.style.top = Math.random() * 100 + 'vh';
+                                const size = Math.random() * 3 + 1;
+                                star.style.width = size + 'px';
+                                star.style.height = size + 'px';
+                                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                                star.style.animationDelay = Math.random() * 2 + 's';
+                
+                                // Give some stars a pinkish/golden hue to match the video
+                                if (Math.random() > 0.7) {
+                                        star.style.background = '#ffd1dc';
+                                }
+
+                                container.appendChild(star);
+                        }
+                }
+
+                function buildStickerDataUri(label, c1, c2) {
+                        const svg = `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+                                        <defs>
+                                                <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+                                                        <stop offset="0%" stop-color="${c1}"/>
+                                                        <stop offset="100%" stop-color="${c2}"/>
+                                                </linearGradient>
+                                        </defs>
+                                        <rect width="300" height="300" rx="40" fill="url(#bg)"/>
+                                        <text x="150" y="145" text-anchor="middle" font-size="86">🐱</text>
+                                        <text x="150" y="195" text-anchor="middle" font-size="42">${label}</text>
+                                </svg>
+                        `;
+                        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+                }
+
+                function setupCatStickers() {
+                        const themes = [
+                                { label: "Hi!", c1: "#ff8ab8", c2: "#8e63ff" },
+                                { label: "Please", c1: "#ffb366", c2: "#ff6aa0" },
+                                { label: "Rose", c1: "#ff6f91", c2: "#6a5cff" }
+                        ];
+
+                        document.querySelectorAll("img.cat-sticker").forEach((img, index) => {
+                                const t = themes[index % themes.length];
+                                const fallback = buildStickerDataUri(t.label, t.c1, t.c2);
+
+                                const useFallback = () => {
+                                        if (img.dataset.fallbackApplied === "1") return;
+                                        img.dataset.fallbackApplied = "1";
+                                        img.src = fallback;
+                                };
+
+                                img.addEventListener("error", useFallback);
+                                if (img.complete && img.naturalWidth === 0) {
+                                        useFallback();
+                                }
+                        });
+                }
+
+                // Initialize stars on load
+                window.onload = () => {
+                        createStars();
+                        setupCatStickers();
+                };
+        </script>
+</body>
+</html>

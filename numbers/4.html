@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>This is for you</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ff1a53;
+            --secondary: #ff80ab;
+            --bg-dark: #070005;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            user-select: none;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            filter: blur(10px); /* Starts blurred */
+            transition: filter 2s ease-in-out;
+        }
+
+        /* Vignette overlay to focus the center */
+        #vignette {
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.9);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* --- Cinematic Intro Screen --- */
+        #intro-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(7, 0, 5, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease-out, visibility 1.5s;
+        }
+
+        .enter-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enter-btn:hover {
+            background: rgba(255, 26, 83, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(255, 26, 83, 0.4);
+            letter-spacing: 8px;
+        }
+
+        /* --- Main UI Layer --- */
+        #ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; /* Hidden initially */
+            transition: opacity 2s ease-in;
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 50px 100px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 26, 83, 0.05);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Holographic Text Effect */
+        .text-title {
+            margin: 0;
+            font-family: 'Dancing Script', cursive;
+            font-size: 5.5rem;
+            background: linear-gradient(to right, #ffb3c6, #ff1a53, #ff80ab, #ffb3c6);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 5s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 26, 83, 0.4));
+        }
+
+        .text-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 15px;
+            font-size: 0.85rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            font-weight: 200;
+        }
+
+        /* Ambient Orbs */
+        .floater {
+            position: absolute;
+            bottom: -50px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 15px 3px var(--primary);
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            20% { opacity: 0.8; transform: translateY(-20vh) scale(1); }
+            80% { opacity: 0.3; }
+            100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes gradientText {
+            to { background-position: 300% center; }
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <button class="enter-btn" id="enter-btn">Click to Reveal</button>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="canvas-container"></div>
+    
+    <div id="ui-layer">
+        <div class="glass-card">
+            <h1 class="text-title">This is for you</h1>
+            <div class="text-subtitle">A Digital Heartbeat</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        // --- STATE & UI LOGIC ---
+        let isActive = false;
+        const introScreen = document.getElementById('intro-screen');
+        const uiLayer = document.getElementById('ui-layer');
+        const canvasContainer = document.getElementById('canvas-container');
+
+        document.getElementById('enter-btn').addEventListener('click', () => {
+            isActive = true;
+            introScreen.style.opacity = '0';
+            introScreen.style.visibility = 'hidden';
+            
+            setTimeout(() => {
+                uiLayer.style.opacity = '1';
+                canvasContainer.style.filter = 'blur(0px)';
+            }, 500);
+        });
+
+        // --- 1. SCENE SETUP ---
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070005, 0.012);
+
+        const sceneGroup = new THREE.Group();
+        scene.add(sceneGroup);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 18;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        canvasContainer.appendChild(renderer.domElement);
+
+        // --- 2. POST-PROCESSING (Cinematic Bloom) ---
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.8, 0.5, 0.85);
+        bloomPass.threshold = 0;
+        bloomPass.strength = 1.6; 
+        bloomPass.radius = 1.2;   
+
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // --- 3. DYNAMIC LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+        scene.add(ambientLight);
+        
+        // Moving point light to simulate a glowing core
+        const coreLight = new THREE.PointLight(0xff1a53, 150, 20);
+        coreLight.position.set(0, 0, 0);
+        sceneGroup.add(coreLight);
+
+        const frontLight = new THREE.DirectionalLight(0xffb3c6, 2);
+        frontLight.position.set(0, 5, 10);
+        sceneGroup.add(frontLight);
+
+        // --- 4. CRYSTAL LOW-POLY HEART ---
+        const heartShape = new THREE.Shape();
+        const x = 0, y = 0;
+        heartShape.moveTo(x + 2.5, y + 2.5);
+        heartShape.bezierCurveTo(x + 2.5, y + 2.5, x + 2.0, y, x, y);
+        heartShape.bezierCurveTo(x - 3.0, y, x - 3.0, y + 3.5, x - 3.0, y + 3.5);
+        heartShape.bezierCurveTo(x - 3.0, y + 5.5, x - 1.0, y + 7.7, x + 2.5, y + 9.5);
+        heartShape.bezierCurveTo(x + 6.0, y + 7.7, x + 8.0, y + 5.5, x + 8.0, y + 3.5);
+        heartShape.bezierCurveTo(x + 8.0, y + 3.5, x + 8.0, y, x + 5.0, y);
+        heartShape.bezierCurveTo(x + 3.5, y, x + 2.5, y + 2.5, x + 2.5, y + 2.5);
+
+        const extrudeSettings = { depth: 1.5, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.6, bevelThickness: 0.6 };
+        const heartGeometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        heartGeometry.center();
+        heartGeometry.rotateZ(Math.PI);
+        heartGeometry.scale(0.22, 0.22, 0.22);
+
+        // Advanced Physical Material for crystal/ruby look
+        const heartMaterial = new THREE.MeshPhysicalMaterial({ 
+            color: 0xff0040, 
+            emissive: 0x220011,
+            roughness: 0.1,
+            metalness: 0.8,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.2,
+            flatShading: true 
+        });
+        const centerHeart = new THREE.Mesh(heartGeometry, heartMaterial);
+        sceneGroup.add(centerHeart);
+
+        // --- 5. PARTICLE SYSTEM ---
+        const count = 5000;
+        const geometry = new THREE.BufferGeometry();
+        
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const scales = new Float32Array(count);
+        const randoms = new Float32Array(count);
+
+        const colorChoices = [0xff1a53, 0xff80ab, 0xffffff, 0xff0040, 0xccaaff];
+        
+        for (let i = 0; i < count; i++) {
+            const i3 = 3 * i;
+            randoms[i] = Math.random();
+            scales[i] = Math.random() * 0.5 + 0.1;
+            
+            const colorIndex = Math.floor(Math.random() * colorChoices.length);
+            const color = new THREE.Color(colorChoices[colorIndex]);
+            
+            colors[i3 + 0] = color.r;
+            colors[i3 + 1] = color.g;
+            colors[i3 + 2] = color.b;
+            
+            const t = Math.PI * 2 * Math.random();
+            const spread = randoms[i] * 2.2; 
+            
+            let pX = 16 * Math.pow(Math.sin(t), 3);
+            let pY = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+            let pZ = (Math.random() - 0.5) * 6;
+
+            const scaleFactor = 0.42;
+            
+            positions[i3 + 0] = (pX * scaleFactor) + (Math.random() - 0.5) * spread;
+            positions[i3 + 1] = (pY * scaleFactor) + (Math.random() - 0.5) * spread;
+            positions[i3 + 2] = pZ + (Math.random() - 0.5) * spread;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('customColor', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('scale', new THREE.BufferAttribute(scales, 1));
+
+        const customMaterial = new THREE.ShaderMaterial({
+            uniforms: { time: { value: 0 } },
+            vertexShader: `
+                attribute float scale;
+                attribute vec3 customColor;
+                varying vec3 vColor;
+                void main() {
+                    vColor = customColor;
+                    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                    gl_PointSize = scale * (300.0 / -mvPosition.z);
+                    gl_Position = projectionMatrix * mvPosition;
+                }
+            `,
+            fragmentShader: `
+                varying vec3 vColor;
+                void main() {
+                    float dist = length(gl_PointCoord - vec2(0.5));
+                    if (dist > 0.5) discard;
+                    float alpha = smoothstep(0.5, 0.1, dist);
+                    gl_FragColor = vec4(vColor, alpha);
+                }
+            `,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particleSystem = new THREE.Points(geometry, customMaterial);
+        sceneGroup.add(particleSystem);
+
+        // --- 6. ADVANCED MOUSE PHYSICS ---
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            if(!isActive) return;
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+            
+            // Move light with mouse for dynamic reflections
+            frontLight.position.x = (mouseX / windowHalfX) * 10;
+            frontLight.position.y = -(mouseY / windowHalfY) * 10 + 5;
+        });
+
+        // --- 7. AMBIENT HTML ORBS ---
+        function spawnFloater() {
+            if(!isActive) return;
+            const floater = document.createElement('div');
+            floater.className = 'floater';
+            floater.style.left = (Math.random() * 96 + 2) + 'vw'; 
+            
+            const duration = Math.random() * 5 + 6; 
+            floater.style.animationDuration = duration + 's';
+            
+            const size = Math.random() * 6 + 3;
+            floater.style.width = size + 'px';
+            floater.style.height = size + 'px';
+
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), duration * 1000);
+        }
+        setInterval(spawnFloater, 600);
+
+        // --- 8. ANIMATION LOOP ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        let springVelocityX = 0;
+        let springVelocityY = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            if (isActive) {
+                // Spring physics for mouse rotation
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+
+                springVelocityX += (targetY - sceneGroup.rotation.x) * 0.02;
+                springVelocityY += (targetX - sceneGroup.rotation.y) * 0.02;
+                
+                // Dampening
+                springVelocityX *= 0.90;
+                springVelocityY *= 0.90;
+
+                sceneGroup.rotation.x += springVelocityX;
+                sceneGroup.rotation.y += springVelocityY;
+
+                // Heartbeat Math (Sharp attack, slow release)
+                let beat = Math.pow(Math.sin(elapsedTime * 3), 16); 
+                const pulse = 1 + beat * 0.15;
+                centerHeart.scale.set(pulse, pulse, pulse);
+                centerHeart.rotation.y = elapsedTime * 0.4;
+                
+                // Emissive light pulsing
+                coreLight.intensity = 100 + (beat * 150);
+
+                particleSystem.rotation.y = elapsedTime * -0.1;
+                particleSystem.rotation.z = Math.sin(elapsedTime * 0.2) * 0.08;
+            } else {
+                // Idle gentle spin before clicking
+                sceneGroup.rotation.y = elapsedTime * 0.1;
+            }
+
+            composer.render();
+        }
+
+        animate();
+    </script>
+</body>
+</html>

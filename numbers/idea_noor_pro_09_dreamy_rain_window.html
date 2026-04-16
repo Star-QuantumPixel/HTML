@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor My Love - Dreamy Rain Window</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 60% 20%, #374a67, #1d2338 55%, #0c101d 100%);
+      font-family: "Segoe UI", sans-serif;
+      color: #dce8ff;
+    }
+    canvas { display: block; }
+    .label {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: rgba(10, 14, 26, 0.55);
+      border: 1px solid rgba(176, 201, 255, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+</head>
+<body class="m-0">
+  <canvas id="rain"></canvas>
+  <div class="label">Draw on the fog with your mouse. Double click to clear glass.</div>
+  <script>
+    const c = document.getElementById("rain");
+    const x = c.getContext("2d");
+    const fog = document.createElement("canvas");
+    const fx = fog.getContext("2d");
+    let w = 0, h = 0;
+    const drops = [];
+
+    function resize() {
+      w = c.width = fog.width = innerWidth;
+      h = c.height = fog.height = innerHeight;
+      drops.length = 0;
+      for (let i = 0; i < 320; i++) {
+        drops.push({ x: Math.random() * w, y: Math.random() * h, l: 10 + Math.random() * 20, v: 2 + Math.random() * 4 });
+      }
+      fx.fillStyle = "rgba(190, 210, 255, 0.22)";
+      fx.fillRect(0, 0, w, h);
+    }
+
+    function drawCityGlow() {
+      const grd = x.createLinearGradient(0, h * 0.5, 0, h);
+      grd.addColorStop(0, "rgba(33,44,75,0)");
+      grd.addColorStop(1, "rgba(255,176,128,0.12)");
+      x.fillStyle = grd;
+      x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 20; i++) {
+        const bx = (i / 20) * w;
+        const bh = 60 + Math.random() * 150;
+        x.fillStyle = "rgba(20,24,40,0.45)";
+        x.fillRect(bx, h - bh, w / 18, bh);
+      }
+    }
+
+    function frame() {
+      x.fillStyle = "rgba(10, 13, 23, 0.35)";
+      x.fillRect(0, 0, w, h);
+      drawCityGlow();
+
+      x.strokeStyle = "rgba(190, 215, 255, 0.4)";
+      for (const d of drops) {
+        d.y += d.v;
+        if (d.y > h + 20) {
+          d.y = -20;
+          d.x = Math.random() * w;
+        }
+        x.beginPath();
+        x.moveTo(d.x, d.y);
+        x.lineTo(d.x - 2, d.y + d.l);
+        x.stroke();
+      }
+
+      fx.fillStyle = "rgba(190, 210, 255, 0.02)";
+      fx.fillRect(0, 0, w, h);
+
+      x.globalCompositeOperation = "screen";
+      x.drawImage(fog, 0, 0);
+      x.globalCompositeOperation = "source-over";
+
+      x.fillStyle = "rgba(240,245,255,0.85)";
+      x.font = "700 clamp(26px, 8vw, 64px) Georgia";
+      x.textAlign = "center";
+      x.fillText("Noor My Love", w / 2, h * 0.45);
+      requestAnimationFrame(frame);
+    }
+
+    c.addEventListener("mousemove", (e) => {
+      fx.globalCompositeOperation = "destination-out";
+      fx.beginPath();
+      fx.arc(e.clientX, e.clientY, 30, 0, Math.PI * 2);
+      fx.fill();
+      fx.globalCompositeOperation = "source-over";
+    });
+
+    c.addEventListener("dblclick", () => {
+      fx.clearRect(0, 0, w, h);
+      fx.fillStyle = "rgba(190, 210, 255, 0.22)";
+      fx.fillRect(0, 0, w, h);
+    });
+
+    addEventListener("resize", resize);
+    resize();
+    frame();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+
